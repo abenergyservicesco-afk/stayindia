@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StayIndia</title><style>
 *{box-sizing:border-box}body{margin:0;font:16px system-ui;color:#172b29;background:#faf9f6}header{display:flex;justify-content:space-between;align-items:center;padding:22px 6%;background:white}b.logo{font-size:28px;color:#087e73}button{cursor:pointer;border:0;border-radius:12px;background:#087e73;color:white;padding:13px 20px;font:inherit}main{max-width:1200px;margin:auto;padding:25px}.hero{background:#dcece4;border-radius:24px;padding:45px 30px}h1{font-size:clamp(30px,5vw,55px);margin:0}form{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}input,select{padding:13px;border:1px solid #ccc;border-radius:10px;font:inherit;min-width:130px;flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:20px}.card{background:white;border-radius:18px;overflow:hidden;box-shadow:0 4px 20px #0001}.photo{height:190px;background:linear-gradient(135deg,#b5d4c2,#e9c89e);display:grid;place-items:center;font-size:70px}.info{padding:17px}.info h3{margin:0}.muted{color:#66736f}dialog{border:0;border-radius:20px;padding:25px;max-width:90vw}dialog form{display:grid}footer{padding:25px;text-align:center;color:#66736f}</style>
 <header><b class="logo">stayindia.</b><button onclick="document.getElementById('host').showModal()">List your property</button></header><main><section class="hero"><p>EXPLORE INDIA, YOUR WAY</p><h1>Find a stay that feels like you.</h1><p>Discover hotels, homestays and unique escapes.</p><form id="search"><input id="city" placeholder="Where to?"><label>Check-in <input type="date" id="start" required></label><label>Check-out <input type="date" id="end" required></label><select id="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select><button>Search</button></form></section><h2>Explore stays</h2><p class="muted">Illustrative listings · Demo prices</p><div class="grid" id="grid"></div></main><footer>StayIndia · Prototype · No real reservations or payments</footer>
-<dialog id="book"><h2 id="name"></h2><p id="cost"></p><form id="booking"><input placeholder="Your name" required><input type="email" placeholder="Email" required><button>Confirm demo request</button><button type="button" onclick="book.close()">Cancel</button></form></dialog><dialog id="host"><h2>List your property</h2><form id="listing"><input id="hn" placeholder="Property name" required><input id="hc" placeholder="City" required><input id="hp" type="number" min="1" placeholder="Price per night (₹)" required><button>Add demo listing</button><button type="button" onclick="host.close()">Cancel</button></form></dialog>
+<dialog id="book"><h2 id="name"></h2><p id="cost"></p><form id="booking"><input placeholder="Your name" required><input type="tel" placeholder="mobileno" required><button>Confirm demo request</button><button type="button" onclick="book.close()">Cancel</button></form></dialog><dialog id="host"><h2>List your property</h2><form id="listing"><input id="hn" placeholder="Property name" required><input id="hc" placeholder="City" required><input id="hp" type="number" min="1" placeholder="Price per night (₹)" required><button>Add demo listing</button><button type="button" onclick="host.close()">Cancel</button></form></dialog>
 <script>
 const API_URL = "https://pjafwmuairgnhssbdlpe.supabase.co";
 const API_KEY = "sb_publishable_jVMcUF5FIUI089hJTtoqDw_qrgj_sMn";
@@ -30,6 +30,7 @@ async function loadHotels() {
     const data = await response.json();
 
     stays = data.map(h => ({
+     id: h.id,
       name: h.name,
       city: h.city,
       price: Number(h.price_per_night),
@@ -92,6 +93,7 @@ function render(q = '') {
     b.textContent = 'View & book';
 
     b.onclick = () => {
+      $('book').dataset.hotelId = s.id;
       const n = (
         new Date($('end').value) -
         new Date($('start').value)
@@ -131,11 +133,51 @@ $('search').onsubmit = e => {
   render($('city').value.trim());
 };
 
-$('booking').onsubmit = e => {
+$('booking').onsubmit = async e => {
   e.preventDefault();
-  $('book').close();
-  alert('Demo request completed. No real booking was made.');
-  e.target.reset();
+
+  const form = e.target;
+  const inputs = form.querySelectorAll('input');
+  const button = form.querySelector('button');
+
+  const booking = {
+    hotel_id: Number($('book').dataset.hotelId),
+    guest_name: inputs[0].value.trim(),
+    phone: inputs[1].value.trim(),
+    check_in: $('start').value,
+    check_out: $('end').value
+  };
+
+  button.disabled = true;
+
+  try {
+    const response = await fetch(
+      API_URL.replace(/\/$/, '') + '/rest/v1/bookings',
+      {
+        method: 'POST',
+        headers: {
+          apikey: API_KEY,
+          'Content-Type': 'application/json',
+          Prefer: 'return=minimal'
+        },
+        body: JSON.stringify(booking)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    $('book').close();
+    form.reset();
+    alert('Booking request submitted successfully! Confirmation pending.');
+
+  } catch (error) {
+    console.error(error);
+    alert('Booking request failed. Please try again.');
+  } finally {
+    button.disabled = false;
+  }
 };
 
 $('listing').onsubmit = e => {
