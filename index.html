@@ -3,8 +3,7 @@
 <header><b class="logo">stayindia.</b><button onclick="document.getElementById('host').showModal()">List your property</button></header><main><section class="hero"><p>EXPLORE INDIA, YOUR WAY</p><h1>Find a stay that feels like you.</h1><p>Discover hotels, homestays and unique escapes.</p><form id="search"><input id="city" placeholder="Where to?"><label>Check-in <input type="date" id="start" required></label><label>Check-out <input type="date" id="end" required></label><select id="guests"><option>1 guest</option><option>2 guests</option><option>3 guests</option><option>4 guests</option></select><button>Search</button></form></section><h2>Explore stays</h2><p class="muted">Illustrative listings · Demo prices</p><div class="grid" id="grid"></div></main><footer>StayIndia · Prototype · No real reservations or payments</footer>
 <dialog id="book"><h2 id="name"></h2><p id="cost"></p><form id="booking"><input placeholder="Your name" required><input type="email" placeholder="Email" required><button>Confirm demo request</button><button type="button" onclick="book.close()">Cancel</button></form></dialog><dialog id="host"><h2>List your property</h2><form id="listing"><input id="hn" placeholder="Property name" required><input id="hc" placeholder="City" required><input id="hp" type="number" min="1" placeholder="Price per night (₹)" required><button>Add demo listing</button><button type="button" onclick="host.close()">Cancel</button></form></dialog>
 <script>
-<script>
-const API_URL = "https://pjafwmuairgnhssbdlpe.supabase.co/rest/v1/";
+const API_URL = "https://pjafwmuairgnhssbdlpe.supabase.co";
 const API_KEY = "sb_publishable_jVMcUF5FIUI089hJTtoqDw_qrgj_sMn";
 
 let stays = [];
